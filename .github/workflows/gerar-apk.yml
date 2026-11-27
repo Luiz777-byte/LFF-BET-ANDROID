@@ -1,0 +1,46 @@
+
+name: Gerar APK LFF BET MANAGER
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'LFF_BET_MANAGER_PRONTO_PARA_GERAR_APK_v3.3.1.zip'
+      - '.github/workflows/gerar-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Extrair projeto
+        run: |
+          mkdir -p android-src
+          unzip -q LFF_BET_MANAGER_PRONTO_PARA_GERAR_APK_v3.3.1.zip -d android-src
+
+      - name: Compilar APK
+        working-directory: android-src
+        run: gradle assembleDebug --no-daemon
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LFF-BET-MANAGER-APK
+          path: android-src/app/build/outputs/apk/debug/app-debug.apk
